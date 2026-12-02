@@ -1,0 +1,5 @@
+@model Product
+@{ ViewData["Title"] = "Yeni məhsul"; }
+<div class="welcome-row"><div><div class="eyebrow">KATALOQ / YENİ</div><h1>Məhsul əlavə et</h1><p class="subheading">Məhsul məlumatlarını daxil edin.</p></div></div>
+<form asp-action="Create" method="post"><div asp-validation-summary="ModelOnly" class="text-danger"></div><partial name="_Form" model="Model" /><div class="form-actions"><a class="btn btn-light" asp-action="Index">Ləğv et</a><button class="btn btn-primary action-button">Məhsulu yadda saxla <span>→</span></button></div></form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

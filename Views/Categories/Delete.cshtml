@@ -1,0 +1,4 @@
+@model Category
+@{ ViewData["Title"] = "Kateqoriyanı sil"; }
+<div class="welcome-row"><div><div class="eyebrow">TƏSNİFAT / SİL</div><h1>Kateqoriyanı sil</h1><p class="subheading">Bu əməliyyatı təsdiqləyin.</p></div></div>
+<section class="content-card confirm-card"><div class="confirm-icon">!</div><h2>“@Model.Name” kateqoriyasını silmək istəyirsiniz?</h2>@if (Model.Children.Count > 0) { <p class="text-danger">Bu kateqoriyanın @Model.Children.Count alt kateqoriyası var. Silmək üçün onları əvvəlcə köçürün və ya silin.</p> } else { <p>@Model.Products.Count məhsul kateqoriyasız qalacaq.</p> }<form asp-action="Delete" method="post"><input type="hidden" asp-for="Id" /><div class="form-actions"><a class="btn btn-light" asp-action="Index">Geri qayıt</a>@if (Model.Children.Count == 0) { <button class="btn btn-danger">Kateqoriyanı sil</button> }</div></form></section>

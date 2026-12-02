@@ -1,0 +1,4 @@
+@model Product
+@{ ViewData["Title"] = "Məhsulu sil"; }
+<div class="welcome-row"><div><div class="eyebrow">KATALOQ / SİL</div><h1>Məhsulu sil</h1><p class="subheading">Bu əməliyyatı təsdiqləyin.</p></div></div>
+<section class="content-card confirm-card"><div class="confirm-icon">!</div><h2>“@Model.Name” məhsulunu silmək istəyirsiniz?</h2><p>@Model.Price.ToString("N2") ₼ · @(Model.Category?.Name ?? "Kateqoriyasız") · Bu əməliyyat geri qaytarılmır.</p><form asp-action="Delete" method="post"><input type="hidden" asp-for="Id" /><div class="form-actions"><a class="btn btn-light" asp-action="Index">Ləğv et</a><button class="btn btn-danger">Məhsulu sil</button></div></form></section>

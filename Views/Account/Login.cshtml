@@ -1,0 +1,3 @@
+@{ ViewData["Title"] = "Giriş"; }
+<div class="login-wrap"><form method="post" class="content-card login-card"><h1>Ailə sisteminə giriş</h1><p>Sistemə daxil olmaq üçün məlumatlarınızı yazın.</p><div asp-validation-summary="ModelOnly" class="text-danger"></div><input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl"/><div class="field"><label>İstifadəçi adı</label><input name="username" class="form-control" required autofocus /></div><div class="field"><label>Şifrə</label><input name="password" type="password" class="form-control" required /></div><button class="btn btn-primary w-100">Daxil ol</button></form></div>
+

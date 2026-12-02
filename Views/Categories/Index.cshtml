@@ -1,0 +1,26 @@
+@model IEnumerable<Category>
+@{ ViewData["Title"] = "Kateqoriyalar"; }
+<div class="welcome-row"><div><div class="eyebrow">TƏSNİFAT</div><h1>Kateqoriyalar</h1><p class="subheading">Parent və child kateqoriyaları ağac formasında görün.</p></div><a class="btn btn-primary action-button" asp-action="Create">＋ Kateqoriya əlavə et</a></div>
+<section class="content-card"><div class="section-heading"><div><h2>Kateqoriya ağacı</h2><p>@Model.Count() kateqoriya qeydiyyatdadır</p></div></div>
+@if (!Model.Any()) { <div class="empty-state"><h3>Hələ kateqoriya yoxdur</h3><a class="btn btn-primary" asp-action="Create">Kateqoriya əlavə et</a></div> }
+else { <div class="category-accordion">
+@foreach (var root in Model.Where(x => x.ParentCategoryId == null)) { @await RenderCategory(root, 0) }
+</div> }
+</section>
+@{
+    async Task<Microsoft.AspNetCore.Html.IHtmlContent> RenderCategory(Category category, int depth)
+    {
+        var writer = new System.IO.StringWriter();
+        var childCategories = Model.Where(x => x.ParentCategoryId == category.Id).OrderBy(x => x.Name).ToList();
+        var isRoot = depth == 0;
+        var id = $"category-{category.Id}";
+        writer.Write($"<div class=\"accordion-item category-level category-depth-{depth}\"><h2 class=\"accordion-header\" id=\"head-{id}\"><button class=\"accordion-button collapsed\" type=\"button\" data-bs-toggle=\"collapse\" data-bs-target=\"#{id}\"><span class=\"product-avatar category-avatar\">▦</span><strong>{System.Text.Encodings.Web.HtmlEncoder.Default.Encode(category.Name)}</strong><span class=\"count-pill ms-auto me-3\">{category.Products.Count} məhsul</span></button></h2>");
+        writer.Write($"<div id=\"{id}\" class=\"accordion-collapse collapse\"><div class=\"accordion-body\">");
+        if (childCategories.Count == 0) writer.Write("<p class=\"text-muted\">Alt kateqoriya yoxdur.</p>");
+        if(childCategories.Count>0) writer.Write("<div class=\"accordion category-nested\">");
+        foreach (var child in childCategories) (await RenderCategory(child, depth + 1)).WriteTo(writer, System.Text.Encodings.Web.HtmlEncoder.Default);
+        if(childCategories.Count>0) writer.Write("</div>");
+        writer.Write($"<div class=\"category-management\"><a href=\"/Categories/Edit/{category.Id}\">Redaktə</a><a class=\"danger-link\" href=\"/Categories/Delete/{category.Id}\">Sil</a></div></div></div></div>");
+        return new Microsoft.AspNetCore.Html.HtmlString(writer.ToString());
+    }
+}
