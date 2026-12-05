@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using order_management_system.Data;
 using order_management_system.Models;
+using order_management_system.Search;
 
 namespace order_management_system.Controllers;
 
@@ -12,7 +13,7 @@ public class ProductsController(AppDbContext db) : Controller
     {
         page = Math.Max(page, 1); pageSize = Math.Clamp(pageSize, 10, 100);
         var query = db.Products.Include(p => p.Category).AsQueryable();
-        if (!string.IsNullOrWhiteSpace(search)) { var term=search.Trim(); query = query.Where(p => p.Name.Contains(term) || (p.Code != null && p.Code.Contains(term)) || p.Aliases.Any(a=>a.Name.Contains(term))); }
+        if (!string.IsNullOrWhiteSpace(search)) { var pattern=AzerbaijaniSearch.ToLikePattern(search.Trim()); query = query.Where(p => EF.Functions.Like(p.Name, pattern) || (p.Code != null && EF.Functions.Like(p.Code, pattern)) || p.Aliases.Any(a=>EF.Functions.Like(a.Name, pattern))); }
         if (categoryId.HasValue) query=query.Where(p=>p.CategoryId==categoryId);
         if (isActive.HasValue) query=query.Where(p=>p.IsActive==isActive.Value);
         if (minPrice.HasValue) query=query.Where(p=>p.Price>=minPrice.Value);

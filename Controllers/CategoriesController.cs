@@ -3,13 +3,14 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using order_management_system.Data;
 using order_management_system.Models;
+using order_management_system.Search;
 
 namespace order_management_system.Controllers;
 
 public class CategoriesController(AppDbContext db) : Controller
 {
     public async Task<IActionResult> Index() => View(await db.Categories.Include(c => c.Products).OrderBy(c => c.Name).ToListAsync());
-    [HttpGet] public async Task<IActionResult> Search(string? term) => Json(await db.Categories.Where(c => string.IsNullOrWhiteSpace(term) || c.Name.Contains(term)).OrderBy(c => c.Name).Select(c => new { id=c.Id, name=c.Name, parent=c.ParentCategory != null ? c.ParentCategory.Name : null }).Take(30).ToListAsync());
+    [HttpGet] public async Task<IActionResult> Search(string? term) { var pattern=string.IsNullOrWhiteSpace(term)?null:AzerbaijaniSearch.ToLikePattern(term.Trim()); return Json(await db.Categories.Where(c => pattern == null || EF.Functions.Like(c.Name, pattern)).OrderBy(c => c.Name).Select(c => new { id=c.Id, name=c.Name, parent=c.ParentCategory != null ? c.ParentCategory.Name : null }).Take(30).ToListAsync()); }
     public async Task<IActionResult> Create() { await LoadParents(); return View(new Category()); }
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(Category category)

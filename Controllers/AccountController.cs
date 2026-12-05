@@ -20,7 +20,9 @@ public class AccountController(AppDbContext db) : Controller
         var user = await db.Users.SingleOrDefaultAsync(x => x.Username == username && x.IsActive);
         if (user is null || new PasswordHasher<AppUser>().VerifyHashedPassword(user, user.PasswordHash, password) == PasswordVerificationResult.Failed)
         { ModelState.AddModelError("", "İstifadəçi adı və ya şifrə yanlışdır."); ViewBag.ReturnUrl = returnUrl; return View(); }
-        var identity = new ClaimsIdentity(new[] { new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()), new Claim(ClaimTypes.Name, user.Username), new Claim("DisplayName", user.DisplayName) }, CookieAuthenticationDefaults.AuthenticationScheme);
+        var configuredUser = HttpContext.RequestServices.GetRequiredService<IConfiguration>().GetSection("Users").Get<List<UserSeed>>()?.FirstOrDefault(x => string.Equals(x.Username, user.Username, StringComparison.OrdinalIgnoreCase));
+        var role = configuredUser?.Role is "Admin" ? "Admin" : "User";
+        var identity = new ClaimsIdentity(new[] { new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()), new Claim(ClaimTypes.Name, user.Username), new Claim("DisplayName", user.DisplayName), new Claim(ClaimTypes.Role, role) }, CookieAuthenticationDefaults.AuthenticationScheme);
         await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
         return LocalRedirect(Url.IsLocalUrl(returnUrl) ? returnUrl! : "/");
     }

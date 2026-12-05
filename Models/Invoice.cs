@@ -7,6 +7,7 @@ public class Invoice : AuditableEntity
     public int Id { get; set; }
     [Required, StringLength(30)] public string Number { get; set; } = "";
     public DateTime IssuedAt { get; set; } = DateTime.UtcNow.AddHours(4);
+    public bool IsDraft { get; set; }
     public int? CustomerId { get; set; }
     public Customer? Customer { get; set; }
     [StringLength(120)] public string? CustomerName { get; set; }

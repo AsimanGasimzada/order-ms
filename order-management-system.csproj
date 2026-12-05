@@ -9,6 +9,14 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+		<!-- Keep local build/publish artifacts out of the web content pipeline. -->
+		<Content Remove="build-output\**\*" />
+		<None Remove="build-output\**\*" />
+		<Content Remove="bin\**\*;obj\**\*" />
+		<None Remove="bin\**\*;obj\**\*" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.23">
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 			<PrivateAssets>all</PrivateAssets>

@@ -9,8 +9,8 @@ public class Product : AuditableEntity
     [Required, StringLength(160)]
     [Display(Name = "Məhsulun adı")]
     public string Name { get; set; } = string.Empty;
-    [Range(0.01, 999999999)]
-    [Column(TypeName = "decimal(18,2)")]
+    [Range(0.001, 999999999)]
+    [Column(TypeName = "decimal(18,3)")]
     [Display(Name = "Qiymət")]
     public decimal Price { get; set; }
     [Required, StringLength(30)]

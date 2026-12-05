@@ -4,6 +4,8 @@ namespace order_management_system.Models;
 
 public class InvoiceForm
 {
+    public int? InvoiceId { get; set; }
+    public bool IsSavedInvoiceEdit { get; set; }
     public int? CustomerId { get; set; }
     public string? CustomerName { get; set; }
     public string? CustomerPhone { get; set; }

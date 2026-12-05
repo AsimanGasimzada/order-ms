@@ -22,7 +22,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, IHttpContextAc
         foreach (var entry in ChangeTracker.Entries<AuditableEntity>())
         {
             if (entry.State == EntityState.Added) { entry.Entity.CreatedAt = DateTime.UtcNow; entry.Entity.CreatedBy = user; }
-            if (entry.State == EntityState.Modified && entry.Entity.IsDeleted && !entry.Property(nameof(AuditableEntity.IsDeleted)).IsModified)
+            if (entry.State == EntityState.Modified && entry.Entity.IsDeleted && Equals(entry.Property(nameof(AuditableEntity.IsDeleted)).OriginalValue, false))
             { entry.Entity.DeletedAt = DateTime.UtcNow; entry.Entity.DeletedBy = user; }
             else if (entry.State == EntityState.Modified) { entry.Entity.UpdatedAt = DateTime.UtcNow; entry.Entity.UpdatedBy = user; }
             if (entry.State == EntityState.Deleted) { entry.State = EntityState.Modified; entry.Entity.IsDeleted = true; entry.Entity.DeletedAt = DateTime.UtcNow; entry.Entity.DeletedBy = user; }
@@ -41,9 +41,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, IHttpContextAc
         modelBuilder.Entity<CustomerProductDiscount>().HasIndex(x => new { x.CustomerId, x.ProductId }).IsUnique();
         modelBuilder.Entity<ProductAlias>().HasIndex(x => x.Name).IsUnique();
         modelBuilder.Entity<Invoice>().HasIndex(x => x.Number).IsUnique();
-        modelBuilder.Entity<CustomerProductDiscount>().Property(x => x.DiscountPrice).HasPrecision(18, 2);
+        modelBuilder.Entity<CustomerProductDiscount>().Property(x => x.DiscountPrice).HasPrecision(18, 3);
         modelBuilder.Entity<InvoiceLine>().Property(x => x.Quantity).HasPrecision(18, 3);
-        modelBuilder.Entity<InvoiceLine>().Property(x => x.UnitPrice).HasPrecision(18, 2);
+        modelBuilder.Entity<InvoiceLine>().Property(x => x.UnitPrice).HasPrecision(18, 3);
     }
     private static void ApplySoftDeleteFilter<TEntity>(ModelBuilder modelBuilder) where TEntity : AuditableEntity => modelBuilder.Entity<TEntity>().HasQueryFilter(x => !x.IsDeleted);
 }

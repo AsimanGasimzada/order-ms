@@ -5,6 +5,7 @@ namespace order_management_system.Models;
 public class InvoiceLine : AuditableEntity
 {
     public int Id { get; set; }
+    public int SortOrder { get; set; }
     public int InvoiceId { get; set; }
     public Invoice Invoice { get; set; } = null!;
     public int? ProductId { get; set; }
