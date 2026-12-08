@@ -178,6 +178,62 @@ namespace order_management_system.Migrations
                     b.ToTable("Customers");
                 });
 
+            modelBuilder.Entity("order_management_system.Models.CustomerDebtTransaction", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<int>("CustomerId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DeletedBy")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<int?>("InvoiceId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId");
+
+                    b.HasIndex("InvoiceId");
+
+                    b.ToTable("CustomerDebtTransactions");
+                });
+
             modelBuilder.Entity("order_management_system.Models.CustomerProductDiscount", b =>
                 {
                     b.Property<int>("Id")
@@ -500,6 +556,24 @@ namespace order_management_system.Migrations
                     b.Navigation("ParentCategory");
                 });
 
+            modelBuilder.Entity("order_management_system.Models.CustomerDebtTransaction", b =>
+                {
+                    b.HasOne("order_management_system.Models.Customer", "Customer")
+                        .WithMany("DebtTransactions")
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("order_management_system.Models.Invoice", "Invoice")
+                        .WithMany("DebtTransactions")
+                        .HasForeignKey("InvoiceId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Customer");
+
+                    b.Navigation("Invoice");
+                });
+
             modelBuilder.Entity("order_management_system.Models.CustomerProductDiscount", b =>
                 {
                     b.HasOne("order_management_system.Models.Customer", "Customer")
@@ -575,6 +649,8 @@ namespace order_management_system.Migrations
 
             modelBuilder.Entity("order_management_system.Models.Customer", b =>
                 {
+                    b.Navigation("DebtTransactions");
+
                     b.Navigation("Discounts");
 
                     b.Navigation("Invoices");
@@ -582,6 +658,8 @@ namespace order_management_system.Migrations
 
             modelBuilder.Entity("order_management_system.Models.Invoice", b =>
                 {
+                    b.Navigation("DebtTransactions");
+
                     b.Navigation("Lines");
                 });
 

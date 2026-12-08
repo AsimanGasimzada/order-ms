@@ -15,4 +15,5 @@ public class Customer : AuditableEntity
     public string? Notes { get; set; }
     public ICollection<CustomerProductDiscount> Discounts { get; set; } = new List<CustomerProductDiscount>();
     public ICollection<Invoice> Invoices { get; set; } = new List<Invoice>();
+    public ICollection<CustomerDebtTransaction> DebtTransactions { get; set; } = new List<CustomerDebtTransaction>();
 }

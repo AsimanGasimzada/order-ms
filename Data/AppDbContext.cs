@@ -14,6 +14,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, IHttpContextAc
     public DbSet<ProductAlias> ProductAliases => Set<ProductAlias>();
     public DbSet<Invoice> Invoices => Set<Invoice>();
     public DbSet<InvoiceLine> InvoiceLines => Set<InvoiceLine>();
+    public DbSet<CustomerDebtTransaction> CustomerDebtTransactions => Set<CustomerDebtTransaction>();
     public override int SaveChanges(bool acceptAllChangesOnSuccess) { StampChanges(); return base.SaveChanges(acceptAllChangesOnSuccess); }
     public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default) { StampChanges(); return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken); }
     private void StampChanges()
@@ -41,6 +42,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, IHttpContextAc
         modelBuilder.Entity<CustomerProductDiscount>().HasIndex(x => new { x.CustomerId, x.ProductId }).IsUnique();
         modelBuilder.Entity<ProductAlias>().HasIndex(x => x.Name).IsUnique();
         modelBuilder.Entity<Invoice>().HasIndex(x => x.Number).IsUnique();
+        modelBuilder.Entity<CustomerDebtTransaction>().Property(x => x.Amount).HasPrecision(18, 3);
+        modelBuilder.Entity<CustomerDebtTransaction>().HasOne(x => x.Customer).WithMany(x => x.DebtTransactions).HasForeignKey(x => x.CustomerId).OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<CustomerDebtTransaction>().HasOne(x => x.Invoice).WithMany(x => x.DebtTransactions).HasForeignKey(x => x.InvoiceId).OnDelete(DeleteBehavior.Restrict);
         modelBuilder.Entity<CustomerProductDiscount>().Property(x => x.DiscountPrice).HasPrecision(18, 3);
         modelBuilder.Entity<InvoiceLine>().Property(x => x.Quantity).HasPrecision(18, 3);
         modelBuilder.Entity<InvoiceLine>().Property(x => x.UnitPrice).HasPrecision(18, 3);

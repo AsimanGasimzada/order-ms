@@ -21,7 +21,7 @@
                 <tr><th>Çek №</th><td>@Model.Number</td></tr>
                 <tr>
                     <th>Tarix</th>
-                    <td>@Model.IssuedAt.ToString("dd.MM.yyyy HH:mm", System.Globalization.CultureInfo.InvariantCulture)</td>
+                    <td>@order_management_system.Utilities.BakuTime.FromUtc(Model.IssuedAt).ToString("dd.MM.yyyy HH:mm", System.Globalization.CultureInfo.InvariantCulture)</td>
                 </tr>
                 <tr><th>Müştəri</th><td>@(Model.CustomerName ?? "Adsız müştəri")</td></tr>
 
@@ -65,13 +65,18 @@
             }
         </tbody>
 
-        <tfoot>
+    </table>
+
+    <table class="receipt-total">
+        <tbody>
             <tr>
-                <th colspan="5">YEKUN</th>
+                <th>YEKUN</th>
                 <th>@Model.Total.ToString("N3") ₼</th>
             </tr>
-        </tfoot>
+        </tbody>
     </table>
+
+    <div class="receipt-page-number" aria-hidden="true"></div>
 
     @if (!string.IsNullOrWhiteSpace(Model.Notes))
     {
@@ -189,10 +194,55 @@
         justify-content: space-between;
     }
 
+    .receipt-page-number {
+        display: none;
+    }
+
     @@media print {
         @@page {
             size: A4 portrait;
             margin: 8mm;
+            @* Browser paged-media counters provide current/total page numbers. *@
+            @* Keep declarations as CSS despite Razor's at-rule escaping. *@
+        }
+
+        .receipt-total {
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+            margin-left: auto !important;
+            width: 42% !important;
+            min-width: 280px !important;
+            margin-top: -6px !important;
+            margin-bottom: 8px !important;
+            border-collapse: collapse !important;
+        }
+
+        .receipt-total th {
+            border: 1px solid #d7d8df !important;
+            background: #f5f4fb !important;
+            padding: 1px 4px !important;
+            font-size: 18px !important;
+        }
+
+        .receipt-total th:first-child {
+            text-align: right !important;
+        }
+
+        .receipt-total th:last-child {
+            text-align: right !important;
+            white-space: nowrap !important;
+        }
+
+        .receipt-page-number {
+            display: block !important;
+            position: fixed !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            font-size: 11px !important;
+        }
+
+        .receipt-page-number::after {
+            content: counter(page) "/" counter(pages);
         }
 
         html, body {
